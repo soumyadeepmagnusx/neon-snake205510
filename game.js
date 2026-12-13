@@ -34,6 +34,8 @@ class NeonSnakeGame {
         this.totalHeatGenerated = 0;
         this.nearMissCooldown = 0;
         this.nearMissCount = 0;
+        this.sectorWave = 1;
+        this.sectorTimer = 0;
 
         // Entities & Combat
         this.snakes = [];
@@ -1683,6 +1685,8 @@ class NeonSnakeGame {
         this.totalHeatGenerated = 0;
         this.nearMissCooldown = 0;
         this.nearMissCount = 0;
+        this.sectorWave = 1;
+        this.sectorTimer = 0;
         this.replayBuffer = [];
         this.isVcrReplaying = false;
         this.laserSweepTimer = 0;
@@ -2800,6 +2804,54 @@ class NeonSnakeGame {
         }
     }
 
+    updateSectorProgression(dt) {
+        if (this.mode === 'online' || this.mode === 'local2p') return;
+        this.sectorTimer += dt;
+        if (this.sectorTimer >= 35.0 || this.score >= this.sectorWave * 800) {
+            this.advanceSectorWave();
+        }
+    }
+
+    advanceSectorWave() {
+        this.sectorWave++;
+        this.sectorTimer = 0;
+        const padded = String(this.sectorWave).padStart(2, '0');
+
+        for (const s of this.snakes) {
+            if (s.isAlive) s.baseMoveInterval = Math.max(0.058, s.baseMoveInterval * 0.97);
+        }
+
+        if (this.player1 && this.player1.isAlive) {
+            this.awardCombatBonus(this.player1, 200, 10);
+            for (let k = 0; k < 2; k++) this.spawnFood();
+            this.spawnSafeSectorObstacle();
+        }
+
+        if (window.cyberAudio) {
+            window.cyberAudio.playPowerup();
+            window.cyberAudio.announce(`Sector ${this.sectorWave} reached`, true);
+        }
+        if (window.particleEngine) {
+            window.particleEngine.addText(`⚡ SECTOR ${padded} // ESCALATED!`, this.canvas.width / 2, 110, '#00f0ff', 19);
+        }
+        if (this.sectorWave >= 5) this.unlockAchievement('centuryScore');
+    }
+
+    spawnSafeSectorObstacle() {
+        const pos = this.findFreeGridPos();
+        if (!this.player1 || this.player1.body.length === 0) return;
+        const head = this.player1.body[0];
+        if (Math.hypot(pos.x - head.x, pos.y - head.y) < 6) return;
+        const horiz = this.random() > 0.5;
+        for (let l = 0; l < 2; l++) {
+            const ox = horiz ? Math.min(this.gridWidth - 2, pos.x + l) : pos.x;
+            const oy = horiz ? pos.y : Math.min(this.gridHeight - 2, pos.y + l);
+            if (!this.isOccupied(ox, oy)) {
+                this.obstacles.push({ x: ox, y: oy });
+            }
+        }
+    }
+
     updateBossBehavior(dt) {
         if (this.mode !== 'boss' || !this.bossSnake || !this.bossSnake.isAlive || this.bossSnake.body.length === 0) return;
         const boss = this.bossSnake;
@@ -3143,6 +3195,9 @@ class NeonSnakeGame {
 
         // Update Laser Sweep Hazard
         this.updateLaserSweepHazard(dt);
+
+        // Sector Wave Escalation Progression
+        this.updateSectorProgression(dt);
 
         // Multi-Phase Cyber Leviathan Boss Patterns
         this.updateBossBehavior(dt);
@@ -4150,6 +4205,8 @@ class NeonSnakeGame {
 
         const comboDisp = document.getElementById('comboDisplay');
         if (comboDisp) comboDisp.innerText = `x${this.combo}`;
+        const sectorDisp = document.getElementById('sectorDisplay');
+        if (sectorDisp) sectorDisp.innerText = String(this.sectorWave || 1).padStart(2, '0');
         const rankDisp = document.getElementById('rankDisplay');
         if (rankDisp) {
             const curRank = this.getRankData(this.combatHeat);
@@ -4322,6 +4379,7 @@ class NeonSnakeGame {
             `SOLAR CLEANSES : ${p?.solarCleanserCount || 0} TOTAL SWEEPS`,
             `PEAK RATING    : [${this.peakRank || "D"}] ${this.peakMultiplier || 1.0}X`,
             `NEAR MISSES    : ${this.nearMissCount || 0} GRAZES`,
+            `SECTOR REACHED : SEC-${String(this.sectorWave || 1).padStart(2, '0')}`,
             `HEAT OUTPUT    : ${Math.round(this.totalHeatGenerated || 0)} KW`,
             `COMBAT STATUS  : ${this.bossSnake && !this.bossSnake.isAlive ? 'CYBER LEVIATHAN SLAIN' : 'MISSION TERMINATED'}`,
             `=========================================`,
