@@ -1142,3 +1142,27 @@ canvas {
     font-weight: 700;
     text-shadow: 0 0 10px currentColor;
 }
+
+/* Wrapped HUD Ability & Cyberware Tray */
+.powerup-badges {
+    flex-wrap: wrap;
+}
+
+.powerup-badges.ability-tray {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding: 6px 12px;
+    background: rgba(0, 0, 0, 0.88);
+    border: 1px solid var(--neon-border);
+    box-shadow: 3px 3px 0px rgba(0, 240, 255, 0.25);
+}
+
+.badge.cd-muted {
+    opacity: 0.55;
+    animation: none;
+    box-shadow: none !important;
+}

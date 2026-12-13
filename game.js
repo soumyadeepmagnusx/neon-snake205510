@@ -4255,62 +4255,62 @@ class NeonSnakeGame {
                     badges += `<span class="badge cryo" style="border-color:#7dd3fc; color:#7dd3fc; box-shadow:0 0 10px #7dd3fc;">CRYO FREEZE (${Math.ceil(this.player1.cryoFieldTimer)}s)</span>`;
                 }
                 if (this.player1.holoDecoyCooldown > 0) {
-                    badges += `<span class="badge decoy" style="border-color:#00f0ff; color:#00f0ff;">DECOY CD (${Math.ceil(this.player1.holoDecoyCooldown)}s)</span>`;
+                    badges += `<span class="badge decoy cd-muted" style="border-color:#00f0ff; color:#00f0ff;">DECOY CD (${Math.ceil(this.player1.holoDecoyCooldown)}s)</span>`;
                 } else {
                     badges += `<span class="badge decoy" style="border-color:#00f0ff; color:#00f0ff; box-shadow:0 0 10px #00f0ff;">DECOY [1] READY</span>`;
                 }
                 if (this.player1.orbitalStrikeCooldown > 0) {
-                    badges += `<span class="badge strike" style="border-color:#ffe600; color:#ffe600;">STRIKE CD (${Math.ceil(this.player1.orbitalStrikeCooldown)}s)</span>`;
+                    badges += `<span class="badge strike cd-muted" style="border-color:#ffe600; color:#ffe600;">STRIKE CD (${Math.ceil(this.player1.orbitalStrikeCooldown)}s)</span>`;
                 } else {
                     badges += `<span class="badge strike" style="border-color:#ffe600; color:#ffe600; box-shadow:0 0 10px #ffe600;">STRIKE [2] READY</span>`;
                 }
                 if (this.player1.chronoAnchor) {
                     badges += `<span class="badge recall" style="border-color:#b026ff; color:#b026ff; box-shadow:0 0 10px #b026ff;">RECALL [3] (${Math.ceil(this.player1.chronoAnchor.life)}s)</span>`;
                 } else if (this.player1.chronoAnchorCooldown > 0) {
-                    badges += `<span class="badge recall" style="border-color:#b026ff; color:#b026ff;">ANCHOR CD (${Math.ceil(this.player1.chronoAnchorCooldown)}s)</span>`;
+                    badges += `<span class="badge recall cd-muted" style="border-color:#b026ff; color:#b026ff;">ANCHOR CD (${Math.ceil(this.player1.chronoAnchorCooldown)}s)</span>`;
                 } else {
                     badges += `<span class="badge recall" style="border-color:#b026ff; color:#b026ff; box-shadow:0 0 10px #b026ff;">ANCHOR [3] READY</span>`;
                 }
                 if (this.player1.mineClusterCooldown > 0) {
-                    badges += `<span class="badge cluster" style="border-color:#c084fc; color:#c084fc;">CLUSTER CD (${Math.ceil(this.player1.mineClusterCooldown)}s)</span>`;
+                    badges += `<span class="badge cluster cd-muted" style="border-color:#c084fc; color:#c084fc;">CLUSTER CD (${Math.ceil(this.player1.mineClusterCooldown)}s)</span>`;
                 } else {
                     badges += `<span class="badge cluster" style="border-color:#c084fc; color:#c084fc; box-shadow:0 0 10px #c084fc;">CLUSTER [4] READY</span>`;
                 }
                 if (this.player1.sonicWaveCooldown > 0) {
-                    badges += `<span class="badge sonic" style="border-color:#f97316; color:#f97316;">SONIC CD (${Math.ceil(this.player1.sonicWaveCooldown)}s)</span>`;
+                    badges += `<span class="badge sonic cd-muted" style="border-color:#f97316; color:#f97316;">SONIC CD (${Math.ceil(this.player1.sonicWaveCooldown)}s)</span>`;
                 } else {
                     badges += `<span class="badge sonic" style="border-color:#f97316; color:#f97316; box-shadow:0 0 10px #f97316;">SONIC [5] READY</span>`;
                 }
                 const activeRank = this.getRankData(this.combatHeat);
                 badges += `<span class="badge combat-rank" style="border-color:${activeRank.color}; color:${activeRank.color}; box-shadow:0 0 10px ${activeRank.color};">RANK [${activeRank.tier}] ${activeRank.mult}X</span>`;
                 if (this.player1.solarCleanserCooldown > 0) {
-                    badges += `<span class="badge solar" style="border-color:#f59e0b; color:#f59e0b;">CLEANSE CD (${Math.ceil(this.player1.solarCleanserCooldown)}s)</span>`;
+                    badges += `<span class="badge solar cd-muted" style="border-color:#f59e0b; color:#f59e0b;">CLEANSE CD (${Math.ceil(this.player1.solarCleanserCooldown)}s)</span>`;
                 } else {
                     badges += `<span class="badge solar" style="border-color:#f59e0b; color:#f59e0b; box-shadow:0 0 10px #f59e0b;">CLEANSE [0] READY</span>`;
                 }
                 if (this.player1.glitchShieldTimer > 0) {
                     badges += `<span class="badge glitch" style="border-color:#ec4899; color:#ec4899; box-shadow:0 0 10px #ec4899;">MIRAGE (${Math.ceil(this.player1.glitchShieldTimer)}s)</span>`;
                 } else if (this.player1.glitchShieldCooldown > 0) {
-                    badges += `<span class="badge glitch" style="border-color:#ec4899; color:#ec4899;">GLITCH CD (${Math.ceil(this.player1.glitchShieldCooldown)}s)</span>`;
+                    badges += `<span class="badge glitch cd-muted" style="border-color:#ec4899; color:#ec4899;">GLITCH CD (${Math.ceil(this.player1.glitchShieldCooldown)}s)</span>`;
                 } else {
                     badges += `<span class="badge glitch" style="border-color:#ec4899; color:#ec4899; box-shadow:0 0 10px #ec4899;">GLITCH [9] READY</span>`;
                 }
                 if (this.player1.magnetTimer > 0) {
                     badges += `<span class="badge magnet" style="border-color:#a855f7; color:#a855f7; box-shadow:0 0 10px #a855f7;">MAGNET (${Math.ceil(this.player1.magnetTimer)}s)</span>`;
                 } else if (this.player1.magnetCooldown > 0) {
-                    badges += `<span class="badge magnet" style="border-color:#a855f7; color:#a855f7;">MAGNET CD (${Math.ceil(this.player1.magnetCooldown)}s)</span>`;
+                    badges += `<span class="badge magnet cd-muted" style="border-color:#a855f7; color:#a855f7;">MAGNET CD (${Math.ceil(this.player1.magnetCooldown)}s)</span>`;
                 } else {
                     badges += `<span class="badge magnet" style="border-color:#a855f7; color:#a855f7; box-shadow:0 0 10px #a855f7;">MAGNET [8] READY</span>`;
                 }
                 if (this.player1.barricadeCooldown > 0) {
-                    badges += `<span class="badge aegis" style="border-color:#06b6d4; color:#06b6d4;">AEGIS CD (${Math.ceil(this.player1.barricadeCooldown)}s)</span>`;
+                    badges += `<span class="badge aegis cd-muted" style="border-color:#06b6d4; color:#06b6d4;">AEGIS CD (${Math.ceil(this.player1.barricadeCooldown)}s)</span>`;
                 } else {
                     badges += `<span class="badge aegis" style="border-color:#06b6d4; color:#06b6d4; box-shadow:0 0 10px #06b6d4;">AEGIS [7] READY</span>`;
                 }
                 if (this.player1.tachyonAfterburnerTimer > 0) {
                     badges += `<span class="badge tachyon" style="border-color:#ef4444; color:#ef4444; box-shadow:0 0 10px #ef4444;">TACHYON (${Math.ceil(this.player1.tachyonAfterburnerTimer)}s)</span>`;
                 } else if (this.player1.tachyonAfterburnerCooldown > 0) {
-                    badges += `<span class="badge tachyon" style="border-color:#ef4444; color:#ef4444;">IGNITE CD (${Math.ceil(this.player1.tachyonAfterburnerCooldown)}s)</span>`;
+                    badges += `<span class="badge tachyon cd-muted" style="border-color:#ef4444; color:#ef4444;">IGNITE CD (${Math.ceil(this.player1.tachyonAfterburnerCooldown)}s)</span>`;
                 } else {
                     badges += `<span class="badge tachyon" style="border-color:#ef4444; color:#ef4444; box-shadow:0 0 10px #ef4444;">IGNITE [6] READY</span>`;
                 }
