@@ -902,8 +902,9 @@ class NeonSnakeGame {
         const triggered = snake.triggerChronoDash();
         if (triggered) {
             this.cameraShake = Math.max(this.cameraShake, 0.45);
-            // Instant 3-cell forward leap
+            // Instant 3-cell forward leap with path food harvesting and barrier warp buffer
             const dashSteps = 3;
+            snake.spawnShieldTimer = Math.max(snake.spawnShieldTimer, 0.5);
             for (let step = 0; step < dashSteps; step++) {
                 const nx = (snake.gridX + snake.dir.x + this.gridWidth) % this.gridWidth;
                 const ny = (snake.gridY + snake.dir.y + this.gridHeight) % this.gridHeight;
@@ -916,6 +917,25 @@ class NeonSnakeGame {
                     pixelY: ny * this.cellSize + this.cellSize / 2
                 });
                 snake.body.pop();
+                for (let fIdx = this.foods.length - 1; fIdx >= 0; fIdx--) {
+                    const food = this.foods[fIdx];
+                    if (food.x === nx && food.y === ny) {
+                        this.consumeFood(snake, food);
+                        this.foods.splice(fIdx, 1);
+                        this.spawnFood();
+                        break;
+                    }
+                }
+                this.obstacles = this.obstacles.filter(obs => {
+                    if (obs.x === nx && obs.y === ny) {
+                        if (window.particleEngine) {
+                            window.particleEngine.spawnBurst(nx * this.cellSize + 10, ny * this.cellSize + 10, '#ffe600', 10, 4);
+                        }
+                        if (snake === this.player1) this.score += 30;
+                        return false;
+                    }
+                    return true;
+                });
             }
             this.updateHUD();
         }
@@ -2331,9 +2351,19 @@ class NeonSnakeGame {
         }
 
         // 2. Obstacle collision
-        for (const obs of this.obstacles) {
+        for (let oIdx = this.obstacles.length - 1; oIdx >= 0; oIdx--) {
+            const obs = this.obstacles[oIdx];
             if (obs.x === newHeadX && obs.y === newHeadY) {
-                if (isPhasing) {
+                if (snake.tachyonAfterburnerTimer > 0) {
+                    this.obstacles.splice(oIdx, 1);
+                    const ox = obs.x * this.cellSize + this.cellSize / 2;
+                    const oy = obs.y * this.cellSize + this.cellSize / 2;
+                    if (window.particleEngine) {
+                        window.particleEngine.spawnBurst(ox, oy, '#ef4444', 12, 4);
+                        window.particleEngine.addText('MELTED! +25', ox, oy - 14, '#ef4444', 14);
+                    }
+                    if (snake === this.player1) this.score += 25;
+                } else if (isPhasing) {
                     this.unlockAchievement('phaseWalker');
                 } else if (!isShielded) {
                     if (checkOvershieldSave()) return true;
