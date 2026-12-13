@@ -7,6 +7,7 @@ class CyberP2PManager {
         this.isHost = false;
         this.isConnected = false;
         this.roomCode = null;
+        this.lastSyncAt = 0;
         this.callbacks = {
             onConnected: () => {},
             onDisconnected: () => {},
@@ -104,6 +105,7 @@ class CyberP2PManager {
         });
 
         this.conn.on('data', (data) => {
+            this.lastSyncAt = Date.now();
             this.callbacks.onData(data);
         });
 
@@ -117,6 +119,11 @@ class CyberP2PManager {
             console.error('[P2P Conn Error]', err);
             this.callbacks.onError(err);
         });
+    }
+
+    getStatusSummary() {
+        if (!this.isConnected) return 'DISCONNECTED';
+        return this.isHost ? `HOSTING ${this.roomCode}` : `LINKED ${this.roomCode}`;
     }
 
     send(data) {

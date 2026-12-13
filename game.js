@@ -422,6 +422,10 @@ class NeonSnakeGame {
 
     firePlayerPlasma(snake) {
         if (!snake || !snake.isAlive) return;
+        if (this.mode === 'online' && window.cyberP2P && !window.cyberP2P.isHost) {
+            window.cyberP2P.send({ type: 'INPUT_ACTION', action: 'FIRE' });
+            return;
+        }
         const proj = snake.shootPlasma();
         if (proj) {
             this.projectiles.push(proj);
@@ -1301,6 +1305,24 @@ class NeonSnakeGame {
             });
         }
 
+        const p2pCopyBtn = document.getElementById('p2pCopyBtn');
+        if (p2pCopyBtn) {
+            p2pCopyBtn.addEventListener('click', () => {
+                const code = (roomInput && roomInput.value.trim()) || (window.cyberP2P && window.cyberP2P.roomCode);
+                if (!code) {
+                    if (p2pStatus) p2pStatus.innerText = 'Create a room first to copy its code!';
+                    return;
+                }
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(code).catch(() => this.fallbackCopyText(code));
+                } else {
+                    this.fallbackCopyText(code);
+                }
+                if (window.cyberAudio) window.cyberAudio.playClick();
+                if (p2pStatus) p2pStatus.innerHTML = `COPIED CODE: <span class="neon-highlight">${code}</span>`;
+            });
+        }
+
         if (joinBtn) {
             joinBtn.addEventListener('click', () => {
                 if (window.cyberAudio) window.cyberAudio.playClick();
@@ -1827,6 +1849,10 @@ class NeonSnakeGame {
 
     deployPlayerMine(snake) {
         if (!snake || !snake.isAlive) return;
+        if (this.mode === 'online' && window.cyberP2P && !window.cyberP2P.isHost) {
+            window.cyberP2P.send({ type: 'INPUT_ACTION', action: 'MINE' });
+            return;
+        }
         const mine = snake.deployMine();
         if (mine) {
             this.mines.push(mine);
@@ -3209,7 +3235,10 @@ class NeonSnakeGame {
                 score: s.score
             })),
             foods: this.foods,
-            obstacles: this.obstacles
+            obstacles: this.obstacles,
+            projectiles: this.projectiles.map(p => ({ x: p.x, y: p.y, vx: p.vx, vy: p.vy, color: p.color, isRailgun: !!p.isRailgun, isPhoton: !!p.isPhoton })),
+            mines: this.mines.map(m => ({ gridX: m.gridX, gridY: m.gridY, pixelX: m.pixelX, pixelY: m.pixelY, isArmed: m.isArmed, isCluster: !!m.isCluster })),
+            portals: this.portals.map(pt => ({ id: pt.id, name: pt.name, x: pt.x, y: pt.y, pixelX: pt.pixelX, pixelY: pt.pixelY, color: pt.color, targetIndex: pt.targetIndex, pulse: pt.pulse }))
         };
         window.cyberP2P.send(payload);
     }
@@ -3222,9 +3251,15 @@ class NeonSnakeGame {
             if (data.boost !== undefined) this.player2.setBoosting(data.boost);
         } else if (data.type === 'INPUT_BOOST' && window.cyberP2P.isHost && this.player2) {
             this.player2.setBoosting(data.boost);
+        } else if (data.type === 'INPUT_ACTION' && window.cyberP2P.isHost && this.player2) {
+            if (data.action === 'FIRE') this.firePlayerPlasma(this.player2);
+            else if (data.action === 'MINE') this.deployPlayerMine(this.player2);
         } else if (data.type === 'SYNC_STATE' && !window.cyberP2P.isHost) {
             this.foods = data.foods;
             this.obstacles = data.obstacles;
+            if (Array.isArray(data.projectiles)) this.projectiles = data.projectiles;
+            if (Array.isArray(data.mines)) this.mines = data.mines;
+            if (Array.isArray(data.portals)) this.portals = data.portals;
             for (const sData of data.snakes) {
                 let targetSnake = this.snakes.find(s => s.id === sData.id);
                 if (targetSnake) {
