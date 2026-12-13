@@ -2898,7 +2898,11 @@ class NeonSnakeGame {
         // AI Snakes thinking
         for (const s of this.snakes) {
             if (s.isAi && s.isAlive) {
-                window.cyberAi.think(s, this.snakes, this.foods, this.obstacles, this.gridWidth, this.gridHeight);
+                window.cyberAi.think(s, this.snakes, this.foods, this.obstacles, this.gridWidth, this.gridHeight, {
+                    mines: this.mines,
+                    barricades: this.barricades,
+                    decoys: this.decoys
+                });
             }
         }
 
