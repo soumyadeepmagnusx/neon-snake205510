@@ -679,8 +679,8 @@ class CyberSnake {
 
         const perpX = -dy;
         const perpY = dx;
-        const cols = game ? game.cols : 40;
-        const rows = game ? game.rows : 30;
+        const cols = game && game.gridWidth ? game.gridWidth : 36;
+        const rows = game && game.gridHeight ? game.gridHeight : 36;
         const wrap = (val, max) => ((val % max) + max) % max;
 
         const nodes = [
@@ -753,11 +753,13 @@ class CyberSnake {
             const perpX = -this.dir.y * 2;
             const perpY = this.dir.x * 2;
             for (const seg of this.body) {
-                seg.x = ((seg.x + perpX) % 40 + 40) % 40;
-                seg.y = ((seg.y + perpY) % 30 + 30) % 30;
+                seg.x = ((seg.x + perpX) % 36 + 36) % 36;
+                seg.y = ((seg.y + perpY) % 36 + 36) % 36;
                 seg.pixelX = seg.x * 20 + 10;
                 seg.pixelY = seg.y * 20 + 10;
             }
+            this.gridX = this.body[0].x;
+            this.gridY = this.body[0].y;
             if (window.cyberAudio) window.cyberAudio.playGlitchDisplacement();
             if (window.particleEngine) {
                 window.particleEngine.spawnGlitchDisplacement(this.body[0].pixelX, this.body[0].pixelY);

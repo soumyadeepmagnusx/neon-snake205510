@@ -1606,6 +1606,7 @@ class NeonSnakeGame {
         this.thermalTrails = [];
         this.mines = [];
         this.portals = [];
+        this.barricades = [];
         this.replayBuffer = [];
         this.isVcrReplaying = false;
         this.laserSweepTimer = 0;
@@ -2927,7 +2928,8 @@ class NeonSnakeGame {
                             // Siphoned into mouth!
                             this.foods.splice(fIdx, 1);
                             s.grow(1);
-                            this.onFoodCollected(s, f);
+                            this.consumeFood(s, f);
+                            this.spawnFood();
                             if (window.particleEngine) {
                                 window.particleEngine.spawnBurst(fx, fy, f.color, 12, 4);
                                 window.particleEngine.addText('🌀 SIPHONED!', fx, fy - 16, '#00f0ff', 14);
@@ -2984,19 +2986,26 @@ class NeonSnakeGame {
         for (const s of this.snakes) {
             if (!s.isAlive || s.magnetTimer <= 0 || s.body.length === 0) continue;
             const head = s.body[0];
-            for (const food of this.foods) {
-                const fx = food.x * this.cellSize + this.cellSize / 2;
-                const fy = food.y * this.cellSize + this.cellSize / 2;
-                const dist = Math.hypot(head.pixelX - fx, head.pixelY - fy);
-                if (dist < this.cellSize * 12 && dist > this.cellSize * 0.4) {
-                    const step = (this.cellSize * 5.5 * dt);
-                    const angle = Math.atan2(head.pixelY - fy, head.pixelX - fx);
-                    const newFx = fx + Math.cos(angle) * step;
-                    const newFy = fy + Math.sin(angle) * step;
-                    food.x = Math.max(0, Math.min(this.cols - 1, Math.floor(newFx / this.cellSize)));
-                    food.y = Math.max(0, Math.min(this.rows - 1, Math.floor(newFy / this.cellSize)));
+            for (let fIdx = this.foods.length - 1; fIdx >= 0; fIdx--) {
+                const food = this.foods[fIdx];
+                if (food.fx === undefined) {
+                    food.fx = food.x * this.cellSize + this.cellSize / 2;
+                    food.fy = food.y * this.cellSize + this.cellSize / 2;
+                }
+                const dist = Math.hypot(head.pixelX - food.fx, head.pixelY - food.fy);
+                if (dist <= this.cellSize * 1.1) {
+                    this.foods.splice(fIdx, 1);
+                    this.consumeFood(s, food);
+                    this.spawnFood();
+                } else if (dist < this.cellSize * 12) {
+                    const step = this.cellSize * 9.0 * dt;
+                    const angle = Math.atan2(head.pixelY - food.fy, head.pixelX - food.fx);
+                    food.fx += Math.cos(angle) * step;
+                    food.fy += Math.sin(angle) * step;
+                    food.x = Math.max(0, Math.min(this.gridWidth - 1, Math.floor(food.fx / this.cellSize)));
+                    food.y = Math.max(0, Math.min(this.gridHeight - 1, Math.floor(food.fy / this.cellSize)));
                     if (window.particleEngine && Math.random() < 0.15) {
-                        window.particleEngine.spawnTrailSparks(fx, fy, '#c084fc', 1);
+                        window.particleEngine.spawnTrailSparks(food.fx, food.fy, '#c084fc', 1);
                     }
                 }
             }
@@ -3868,8 +3877,8 @@ class NeonSnakeGame {
         ctx.save();
 
         for (const food of this.foods) {
-            const px = food.x * this.cellSize + this.cellSize / 2;
-            const py = food.y * this.cellSize + this.cellSize / 2;
+            const px = food.fx !== undefined ? food.fx : (food.x * this.cellSize + this.cellSize / 2);
+            const py = food.fy !== undefined ? food.fy : (food.y * this.cellSize + this.cellSize / 2);
             const pulse = Math.sin(time + food.x + food.y) * 2;
             const radius = Math.max(3, this.cellSize * 0.35 + pulse);
 
