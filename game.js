@@ -32,6 +32,8 @@ class NeonSnakeGame {
         this.peakRank = "D";
         this.peakMultiplier = 1.0;
         this.totalHeatGenerated = 0;
+        this.nearMissCooldown = 0;
+        this.nearMissCount = 0;
 
         // Entities & Combat
         this.snakes = [];
@@ -1651,6 +1653,14 @@ class NeonSnakeGame {
         this.mines = [];
         this.portals = [];
         this.barricades = [];
+        this.combatHeat = 0;
+        this.currentRank = "D";
+        this.currentMultiplier = 1.0;
+        this.peakRank = "D";
+        this.peakMultiplier = 1.0;
+        this.totalHeatGenerated = 0;
+        this.nearMissCooldown = 0;
+        this.nearMissCount = 0;
         this.replayBuffer = [];
         this.isVcrReplaying = false;
         this.laserSweepTimer = 0;
@@ -2296,6 +2306,19 @@ class NeonSnakeGame {
         }
     }
 
+    hasAdjacentThreat(snake, gx, gy) {
+        for (const obs of this.obstacles) {
+            if (Math.abs(obs.x - gx) + Math.abs(obs.y - gy) === 1) return true;
+        }
+        for (const other of this.snakes) {
+            if (!other.isAlive || other === snake) continue;
+            for (const seg of other.body) {
+                if (Math.abs(seg.x - gx) + Math.abs(seg.y - gy) === 1) return true;
+            }
+        }
+        return false;
+    }
+
     isOccupied(x, y) {
         for (const obs of this.obstacles) {
             if (obs.x === x && obs.y === y) return true;
@@ -2445,6 +2468,21 @@ class NeonSnakeGame {
                 this.foods.splice(i, 1);
                 this.spawnFood();
                 break;
+            }
+        }
+
+        // 5. High-speed Near-Miss Graze Reward
+        if (snake === this.player1 && this.nearMissCooldown <= 0 && (snake.isBoosting || snake.tachyonAfterburnerTimer > 0)) {
+            if (this.hasAdjacentThreat(snake, newHeadX, newHeadY)) {
+                this.nearMissCooldown = 2.0;
+                this.nearMissCount++;
+                const grazePts = this.awardCombatBonus(snake, 40, 6);
+                const gxPix = newHeadX * this.cellSize + this.cellSize / 2;
+                const gyPix = newHeadY * this.cellSize + this.cellSize / 2;
+                if (window.particleEngine) {
+                    window.particleEngine.spawnTrailSparks(gxPix, gyPix, '#ffe600', 6);
+                    window.particleEngine.addText(`⚡ NEAR MISS! +${grazePts}`, gxPix, gyPix - 18, '#ffe600', 14);
+                }
             }
         }
 
@@ -2989,6 +3027,8 @@ class NeonSnakeGame {
                 body: this.player1.body.map(b => ({ px: b.pixelX, py: b.pixelY }))
             });
         }
+
+        if (this.nearMissCooldown > 0) this.nearMissCooldown -= dt;
 
         // Camera shake decay
         if (this.cameraShake > 0) {
@@ -4246,6 +4286,7 @@ class NeonSnakeGame {
             `PHASE MIRAGES  : ${p?.glitchCount || 0} DISPLACEMENTS`,
             `SOLAR CLEANSES : ${p?.solarCleanserCount || 0} TOTAL SWEEPS`,
             `PEAK RATING    : [${this.peakRank || "D"}] ${this.peakMultiplier || 1.0}X`,
+            `NEAR MISSES    : ${this.nearMissCount || 0} GRAZES`,
             `HEAT OUTPUT    : ${Math.round(this.totalHeatGenerated || 0)} KW`,
             `COMBAT STATUS  : ${this.bossSnake && !this.bossSnake.isAlive ? 'CYBER LEVIATHAN SLAIN' : 'MISSION TERMINATED'}`,
             `=========================================`,
