@@ -38,6 +38,9 @@ class NeonSnakeGame {
         this.player1 = null;
         this.player2 = null;
         this.bossSnake = null;
+        this.bossPhase = 1;
+        this.bossVolleyTimer = 0;
+        this.bossOriginalInterval = 0.12;
         this.foods = [];
         this.obstacles = [];
         this.projectiles = [];
@@ -1712,6 +1715,9 @@ class NeonSnakeGame {
             this.bossSnake.bossHealth = 120;
             this.bossSnake.maxBossHealth = 120;
             this.bossSnake.baseMoveInterval = baseSpeed * 1.15;
+            this.bossOriginalInterval = this.bossSnake.baseMoveInterval;
+            this.bossPhase = 1;
+            this.bossVolleyTimer = 1.5;
             for (let i = 0; i < 12; i++) this.bossSnake.grow();
 
             this.snakes.push(this.player1, this.bossSnake);
@@ -2730,6 +2736,63 @@ class NeonSnakeGame {
         }
     }
 
+    updateBossBehavior(dt) {
+        if (this.mode !== 'boss' || !this.bossSnake || !this.bossSnake.isAlive || this.bossSnake.body.length === 0) return;
+        const boss = this.bossSnake;
+        const hpRatio = boss.bossHealth / boss.maxBossHealth;
+
+        if (this.bossPhase === 1 && hpRatio <= 0.5) {
+            this.bossPhase = 2;
+            boss.baseMoveInterval = this.bossOriginalInterval * 0.72;
+            this.cameraShake = Math.max(this.cameraShake, 0.7);
+            if (window.cyberAudio) {
+                window.cyberAudio.playBossAlarm();
+                window.cyberAudio.announce('Leviathan enraged. Phase two initiated.', true);
+            }
+            if (window.particleEngine) {
+                window.particleEngine.spawnBurst(boss.body[0].pixelX, boss.body[0].pixelY, '#ff0055', 32, 7);
+                window.particleEngine.addText('⚠️ LEVIATHAN PHASE 2: ENRAGED!', this.canvas.width / 2, 70, '#ff0055', 20);
+            }
+        }
+
+        this.bossVolleyTimer -= dt;
+        if (this.bossVolleyTimer <= 0) {
+            const hx = boss.body[0].pixelX;
+            const hy = boss.body[0].pixelY;
+            if (this.bossPhase === 2) {
+                this.bossVolleyTimer = 3.6;
+                this.fireBossSpreadVolley(hx, hy, 8, Math.PI * 2, 7.5);
+                if (window.particleEngine) {
+                    window.particleEngine.addText('⚡ RADIAL BARRAGE!', hx, hy - 22, '#ff0055', 14);
+                }
+            } else if (this.player1 && this.player1.isAlive && this.player1.cloakTimer <= 0 && this.player1.body.length > 0) {
+                this.bossVolleyTimer = 4.2;
+                const aimAngle = Math.atan2(this.player1.body[0].pixelY - hy, this.player1.body[0].pixelX - hx);
+                this.fireBossSpreadVolley(hx, hy, 3, 0.45, 9.0, aimAngle);
+            } else {
+                this.bossVolleyTimer = 2.0;
+            }
+        }
+    }
+
+    fireBossSpreadVolley(hx, hy, count, totalArc, speed, centerAngle = 0) {
+        const step = count > 1 && totalArc < Math.PI * 2 ? totalArc / (count - 1) : (Math.PI * 2) / count;
+        const startAngle = totalArc < Math.PI * 2 ? centerAngle - totalArc / 2 : 0;
+        for (let i = 0; i < count; i++) {
+            const a = startAngle + i * step;
+            this.projectiles.push({
+                x: hx,
+                y: hy,
+                vx: Math.cos(a) * speed,
+                vy: Math.sin(a) * speed,
+                color: '#ff0055',
+                owner: this.bossSnake,
+                life: 2.2
+            });
+        }
+        if (window.cyberAudio) window.cyberAudio.playLaser();
+    }
+
     updateLaserSweepHazard(dt) {
         // Rotating laser hazard active in solo, overclocked, and boss mode
         if (this.mode !== 'solo' && this.mode !== 'boss' && this.difficulty !== 'overclocked') return;
@@ -3015,6 +3078,9 @@ class NeonSnakeGame {
         // Update Laser Sweep Hazard
         this.updateLaserSweepHazard(dt);
 
+        // Multi-Phase Cyber Leviathan Boss Patterns
+        this.updateBossBehavior(dt);
+
         // Update Quantum Portals & Proximity Mines
         this.updatePortals(dt);
         this.updateMines(dt);
@@ -3213,6 +3279,20 @@ class NeonSnakeGame {
         }
 
         // 15. Temporal Matrix Overclock VFX
+        // Leviathan Phase 2 Enraged Halo
+        if (this.mode === 'boss' && this.bossSnake && this.bossSnake.isAlive && this.bossPhase === 2 && this.bossSnake.body.length > 0) {
+            const bHead = this.bossSnake.body[0];
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(bHead.pixelX, bHead.pixelY, this.cellSize * 2.1 + Math.sin(Date.now() * 0.015) * 4, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255, 0, 85, 0.75)';
+            ctx.lineWidth = 2.5;
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = '#ff0055';
+            ctx.stroke();
+            ctx.restore();
+        }
+
         if (this.player1 && this.player1.isOverclocked) {
             this.drawOverclockVfx(ctx, w, h);
         }
