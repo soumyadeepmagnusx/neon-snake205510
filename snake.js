@@ -115,6 +115,7 @@ class CyberSnake {
         this.solarCleanserCount = 0;
         this.overclockEnergy = 100; // 0 - 100%
         this.isOverclocked = false;
+        this.sssAura = false;
 
         // Movement Timing
         this.baseMoveInterval = 0.11; // base seconds per grid step
@@ -1497,6 +1498,22 @@ class CyberSnake {
                 ctx.fillStyle = '#ffffff';
                 ctx.fill();
             }
+            ctx.restore();
+        }
+
+        // Rank SSS Hyper-Streak Rainbow Aura
+        if (this.sssAura && this.body.length > 0) {
+            const head = this.body[0];
+            ctx.save();
+            ctx.translate(head.pixelX, head.pixelY);
+            const hue = (Date.now() * 0.25) % 360;
+            ctx.strokeStyle = `hsl(${hue}, 100%, 60%)`;
+            ctx.lineWidth = 2.8;
+            ctx.shadowBlur = 22;
+            ctx.shadowColor = `hsl(${hue}, 100%, 60%)`;
+            ctx.beginPath();
+            ctx.arc(0, 0, cellSize * 1.65 + Math.sin(Date.now() * 0.01) * 3, 0, Math.PI * 2);
+            ctx.stroke();
             ctx.restore();
         }
 

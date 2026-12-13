@@ -507,6 +507,23 @@ class NeonSnakeGame {
         this.currentMultiplier = newRank.mult;
     }
 
+    awardCombatBonus(snake, basePoints, heatAmount = 0) {
+        if (!snake) return 0;
+        if (snake === this.player1) {
+            if (heatAmount > 0) this.addCombatHeat(heatAmount);
+            const scaled = Math.round(basePoints * (this.currentMultiplier || 1.0));
+            this.score += scaled;
+            snake.score += scaled;
+            if (this.score > this.highScore) {
+                this.highScore = this.score;
+                localStorage.setItem('neonSnake_highScore', this.highScore.toString());
+            }
+            return scaled;
+        }
+        snake.score += basePoints;
+        return basePoints;
+    }
+
     recalculateCombatRank() {
         const rank = this.getRankData(this.combatHeat);
         this.currentRank = rank.tier;
@@ -517,6 +534,7 @@ class NeonSnakeGame {
         if (!snake || !snake.isAlive) return;
         const triggered = snake.triggerSolarCleanser();
         if (triggered) {
+            if (snake === this.player1) { this.addCombatHeat(14); this.score += Math.round(250 * (this.currentMultiplier || 1.0)); }
             this.cameraShake = Math.max(this.cameraShake, 0.6);
             // Incinerate hostile projectiles into points
             let interceptedCount = 0;
@@ -827,6 +845,7 @@ class NeonSnakeGame {
         if (!snake || !snake.isAlive) return;
         const triggered = snake.triggerPulseNova();
         if (triggered && snake.body.length > 0) {
+            if (snake === this.player1) this.addCombatHeat(12);
             const hx = snake.body[0].pixelX;
             const hy = snake.body[0].pixelY;
             this.cameraShake = Math.max(this.cameraShake, 0.5);
@@ -945,6 +964,7 @@ class NeonSnakeGame {
         if (!snake || !snake.isAlive || snake.body.length === 0) return;
         const triggered = snake.triggerTeslaChain();
         if (triggered) {
+            if (snake === this.player1) this.addCombatHeat(12);
             this.cameraShake = Math.max(this.cameraShake, 0.4);
             const hx = snake.body[0].pixelX;
             const hy = snake.body[0].pixelY;
@@ -990,6 +1010,7 @@ class NeonSnakeGame {
         if (!snake || !snake.isAlive || snake.body.length === 0) return;
         const triggered = snake.triggerCryoField();
         if (triggered) {
+            if (snake === this.player1) this.addCombatHeat(12);
             this.cameraShake = Math.max(this.cameraShake, 0.35);
             const hx = snake.body[0].pixelX;
             const hy = snake.body[0].pixelY;
@@ -1880,7 +1901,7 @@ class NeonSnakeGame {
         const owner = mine.owner;
         const chainBonus = chainIndex * 150;
         if (owner) {
-            owner.score += chainBonus;
+            this.awardCombatBonus(owner, chainBonus, chainIndex > 1 ? 12 : 6);
             if (mine.isCluster) owner.score += 220;
             if (chainIndex > 1) {
                 owner.mineChainCount = (owner.mineChainCount || 0) + 1;
@@ -2557,7 +2578,7 @@ class NeonSnakeGame {
                         window.particleEngine.addText('⚡ INTERCEPTED! +75', p.x, p.y - 18, '#38bdf8', 15);
                     }
                     if (window.cyberAudio) window.cyberAudio.playParry();
-                    s.score += 75;
+                    this.awardCombatBonus(s, 75, 10);
                     this.projectiles.splice(i, 1);
                     break;
                 }
@@ -2577,7 +2598,7 @@ class NeonSnakeGame {
                         window.particleEngine.addText('🛡️ ABSORB! +40', b.pixelX, b.pixelY - 18, '#06b6d4', 15);
                     }
                     if (window.cyberAudio) window.cyberAudio.playBarricadeDeflect();
-                    if (b.owner) b.owner.score += 40;
+                    if (b.owner) this.awardCombatBonus(b.owner, 40, 8);
                     this.projectiles.splice(i, 1);
                     break;
                 }
@@ -2635,7 +2656,7 @@ class NeonSnakeGame {
                             p.owner = target;
                             p.color = '#39ff14';
                             p.life = 1.4;
-                            target.score += 200;
+                            this.awardCombatBonus(target, 200, 15);
                             target.parrySuccessCount = (target.parrySuccessCount || 0) + 1;
                             if (window.particleEngine) {
                                 window.particleEngine.spawnParryFlash(p.x, p.y);
@@ -2669,7 +2690,8 @@ class NeonSnakeGame {
                         if (outcome === 'destroyed') {
                             window.particleEngine.addText('+250 DESTROYED!', p.x, p.y, '#ff0055', 22);
                             if (p.owner === this.player1) {
-                                this.score += 250;
+                                const killHeat = target === this.bossSnake ? 35 : 25;
+                                this.awardCombatBonus(this.player1, 250, killHeat);
                                 this.unlockAchievement('plasmaSniper');
                                 if (target === this.bossSnake) this.unlockAchievement('bossHunter');
                             }
@@ -2737,7 +2759,7 @@ class NeonSnakeGame {
                 if (snake.parryTimer > 0) {
                     if (snake === this.player1 && !snake.laserParriedThisSweep && snake.body.length > 0) {
                         snake.laserParriedThisSweep = true;
-                        snake.score += 150;
+                        this.awardCombatBonus(snake, 150, 18);
                         snake.parrySuccessCount = (snake.parrySuccessCount || 0) + 1;
                         if (window.particleEngine) {
                             window.particleEngine.addText('⚡ LASER PARRIED! +150', snake.body[0].pixelX, snake.body[0].pixelY - 20, '#39ff14', 18);
@@ -2915,6 +2937,7 @@ class NeonSnakeGame {
             this.combatHeat = Math.max(0, this.combatHeat - 4.5 * dt);
             this.recalculateCombatRank();
         }
+        if (this.player1) this.player1.sssAura = (this.currentRank === 'SSS');
 
         // Combo decay
         if (this.comboTimer > 0) {
