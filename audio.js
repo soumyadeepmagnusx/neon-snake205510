@@ -10,6 +10,13 @@ class CyberAudioEngine {
         this.musicVolume = 0.45;
         this.sfxVolume = 0.65;
 
+        // Web Audio lookahead scheduler parameters
+        this.lookahead = 25; // ms
+        this.scheduleAheadTime = 0.12; // seconds
+        this.nextNoteTime = 0;
+        this.step = 0;
+        this.timer = null;
+
         // Multi-Track Procedural Synthwave Library
         this.tracks = [
             {
@@ -153,7 +160,11 @@ class CyberAudioEngine {
     }
 
     scheduler() {
-        if (!this.isMusicPlaying) return;
+        if (!this.isMusicPlaying || !this.ctx) return;
+        // Resync timer if browser tab was backgrounded to avoid note bursts
+        if (this.nextNoteTime < this.ctx.currentTime - 0.25) {
+            this.nextNoteTime = this.ctx.currentTime + 0.05;
+        }
         while (this.nextNoteTime < this.ctx.currentTime + this.scheduleAheadTime) {
             this.scheduleStep(this.step, this.nextNoteTime);
             const secondsPerBeat = 60.0 / this.bpm;
