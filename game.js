@@ -144,7 +144,11 @@ class NeonSnakeGame {
             botSlayer: { id: 'botSlayer', title: 'Nexus Breaker', desc: 'Destroy an enemy AI snake', unlocked: false },
             plasmaSniper: { id: 'plasmaSniper', title: 'Plasma Deadeye', desc: 'Blast and eliminate an enemy with plasma cannon', unlocked: false },
             bossHunter: { id: 'bossHunter', title: 'Leviathan Down', desc: 'Defeat the Cyber Leviathan Boss', unlocked: false },
-            centuryScore: { id: 'centuryScore', title: 'Century Mark', desc: 'Score over 100 points in one run', unlocked: false }
+            centuryScore: { id: 'centuryScore', title: 'Century Mark', desc: 'Score over 100 points in one run', unlocked: false },
+            cyberGod: { id: 'cyberGod', title: 'Cyber-God Overdrive', desc: 'Hit Style Rank [SSS] with 8.0x multiplier', unlocked: false },
+            sectorFive: { id: 'sectorFive', title: 'Sector Runner', desc: 'Reach Arena Sector 05 in one run', unlocked: false },
+            parryMaster: { id: 'parryMaster', title: 'Deflector Ace', desc: 'Parry 3 plasma bolts or lasers in one run', unlocked: false },
+            dailyChallenger: { id: 'dailyChallenger', title: 'Seeded Specialist', desc: 'Finish a run under a custom Mission Seed', unlocked: false }
         };
         this.loadAchievements();
 
@@ -505,6 +509,7 @@ class NeonSnakeGame {
             if (window.cyberAudio) {
                 window.cyberAudio.playRankUp();
                 if (newRank.tier === 'SSS') {
+                    this.unlockAchievement('cyberGod');
                     window.cyberAudio.announce('Cyber-god overdrive engaged', true);
                 }
             }
@@ -1255,6 +1260,23 @@ class NeonSnakeGame {
             lbClose.addEventListener('click', () => {
                 if (window.cyberAudio) window.cyberAudio.playClick();
                 lbModal.style.display = 'none';
+            });
+        }
+
+        const achBtn = document.getElementById('achievementsBtn');
+        const achModal = document.getElementById('achievementsModal');
+        const achClose = document.getElementById('closeAchievementsBtn');
+        if (achBtn && achModal) {
+            achBtn.addEventListener('click', () => {
+                if (window.cyberAudio) window.cyberAudio.playClick();
+                this.renderAchievementsModal();
+                achModal.style.display = 'flex';
+            });
+        }
+        if (achClose && achModal) {
+            achClose.addEventListener('click', () => {
+                if (window.cyberAudio) window.cyberAudio.playClick();
+                achModal.style.display = 'none';
             });
         }
 
@@ -2732,6 +2754,7 @@ class NeonSnakeGame {
                             p.life = 1.4;
                             this.awardCombatBonus(target, 200, 15);
                             target.parrySuccessCount = (target.parrySuccessCount || 0) + 1;
+                            if (target === this.player1 && target.parrySuccessCount >= 3) this.unlockAchievement('parryMaster');
                             if (window.particleEngine) {
                                 window.particleEngine.spawnParryFlash(p.x, p.y);
                             }
@@ -2834,7 +2857,7 @@ class NeonSnakeGame {
         if (window.particleEngine) {
             window.particleEngine.addText(`⚡ SECTOR ${padded} // ESCALATED!`, this.canvas.width / 2, 110, '#00f0ff', 19);
         }
-        if (this.sectorWave >= 5) this.unlockAchievement('centuryScore');
+        if (this.sectorWave >= 5) this.unlockAchievement('sectorFive');
     }
 
     spawnSafeSectorObstacle() {
@@ -3043,6 +3066,7 @@ class NeonSnakeGame {
         const modal = document.getElementById('gameOverModal');
         document.getElementById('gameOverTitle').innerText = msg;
         document.getElementById('finalScore').innerText = `FINAL SCORE: ${this.score}`;
+        if (this.customSeed) this.unlockAchievement('dailyChallenger');
         modal.style.display = 'flex';
     }
 
@@ -3060,6 +3084,26 @@ class NeonSnakeGame {
             this.leaderboard = this.leaderboard.slice(0, 10);
             localStorage.setItem('neonSnake_leaderboard', JSON.stringify(this.leaderboard));
         }
+    }
+
+    renderAchievementsModal() {
+        const list = document.getElementById('achievementsList');
+        const summary = document.getElementById('achievementsSummary');
+        const fill = document.getElementById('achievementsProgressFill');
+        if (!list) return;
+        const entries = Object.values(this.achievements);
+        const unlockedCount = entries.filter(a => a.unlocked).length;
+        if (summary) summary.innerText = `${unlockedCount} / ${entries.length} MEDALS UNLOCKED`;
+        if (fill) fill.style.width = `${Math.round((unlockedCount / Math.max(1, entries.length)) * 100)}%`;
+        list.innerHTML = entries.map(a => `
+            <div class="achievement-card ${a.unlocked ? 'unlocked' : ''}">
+                <div>
+                    <div style="font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:#fff;">${a.title}</div>
+                    <div style="font-size:11px;color:#a0aec0;">${a.desc}</div>
+                </div>
+                <span class="achievement-status">${a.unlocked ? 'UNLOCKED' : 'LOCKED'}</span>
+            </div>
+        `).join('');
     }
 
     renderLeaderboard() {

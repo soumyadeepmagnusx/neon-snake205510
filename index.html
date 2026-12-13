@@ -38,6 +38,7 @@
                 <button id="voiceToggleBtn" class="cyber-btn active" title="Toggle Cyber Voice Announcer">🎙️ VOICE ON</button>
                 <button id="radarToggleBtn" class="cyber-btn active" title="Toggle Tactical Radar">RADAR ON</button>
                 <button id="leaderboardBtn" class="cyber-btn" title="Hall of Fame">🏆 ARCHIVES</button>
+                <button id="achievementsBtn" class="cyber-btn" title="Cyber Achievements">🎖️ MEDALS</button>
                 <button id="crtToggleBtn" class="cyber-btn active" title="Toggle CRT Shader">CRT ON</button>
                 <button id="audioToggleBtn" class="cyber-btn magenta" title="Toggle Synth Audio">🔊 AUDIO</button>
             </div>
@@ -253,6 +254,19 @@
                         <div id="leaderboardList" class="leaderboard-list"></div>
                         <button id="closeLeaderboardBtn" class="cyber-btn" style="width: 100%; margin-top: 16px;">
                             CLOSE ARCHIVES
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Achievements Medals Modal -->
+                <div id="achievementsModal" class="modal-overlay" style="display: none;">
+                    <div class="modal-card" style="max-width: 460px;">
+                        <h2 class="modal-title">🎖️ CYBER MEDALS</h2>
+                        <div id="achievementsSummary" class="modal-subtitle" style="margin-bottom: 8px;">0 / 0 UNLOCKED</div>
+                        <div class="achievement-progress-bg"><div id="achievementsProgressFill" class="achievement-progress-fill"></div></div>
+                        <div id="achievementsList" class="leaderboard-list" style="max-height: 260px;"></div>
+                        <button id="closeAchievementsBtn" class="cyber-btn" style="width: 100%; margin-top: 16px;">
+                            CLOSE MEDALS
                         </button>
                     </div>
                 </div>
