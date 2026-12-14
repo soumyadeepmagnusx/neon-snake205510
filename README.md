@@ -49,9 +49,12 @@ A high-octane synthwave & cyberpunk canvas arcade game built with vanilla JavaSc
   - **🌀 Linked Quantum Portals & Warp Overdrive**: Two active wormhole gates (`GATE α` [Cyan] and `GATE Ω` [Orange]) link across the arena with an animated chromatic spatial alignment vector beam. Traversing a portal triggers a 3.5s **Quantum Warp Overdrive** surge (+100 score, ghost invulnerability phase shimmer, concentric quantum rings, and dedicated HUD badge), plus vector guidance on the Holographic Tactical Radar!
   - **💣 Deployable Proximity Cyber Mines & EMP Combos**: Press `E` or `Q` to lay armed triangular mines behind your tail. Nearby mines link into glowing electric hazard arcs, and detonating one triggers cascading chain-reaction explosions. Collecting an EMP Core overloads all armed grid mines in a synchronized blast wave!
   - **⚡ Electric Proximity Hazard Arcs**: Armed mines positioned near each other automatically synchronize, creating animated high-voltage arcing fences that deny enemy maneuvering corridors.
-  - **⏪ Vintage VCR Fatal Replay**: Relive your fatal crash in slow-motion with vintage retro VCR tracking lines, blinking `REC ●` indicators, tape static, and retro audio rewind effects.
+  - **⏪ Upgraded VCR Fatal Replay & Cause Telemetry**: Relive crashes with selectable `0.5x / 1.0x / 2.0x` scrubbing (`1`/`2`/`3` keys), timeline progress bar, `REC ●` indicators, and exact fatal cause diagnostics.
+  - **📈 Arena Sector Wave Escalation**: Survive 35-second intervals or reach score milestones to escalate Sectors (`SEC-01` -> `SEC-02`+), increasing speed while deploying fresh bonus cores and arena hazards.
+  - **⚡ High-Speed Near-Miss Graze System**: Boosting or firing Tachyon ignitions right past obstacles and hostile snakes earns `+40` scaled bonus points and `+6` Combat Heat!
   - **🎙️ Synthesized Cyber Voice Announcer**: Integrated robotic neural voice announcing game events in real-time (*"Grid initialized"*, *"Quantum warp"*, *"Anomaly detected"*, *"Critical failure"*).
-  - **🌱 Seeded Daily Challenge Generator**: Enter a reproducible mission seed (e.g. `DAILY-2077`, `#NEXUS-01`) to generate deterministic arenas, competing on fair ground with identical obstacle and powerup spawns!
+  - **🌱 Seeded Daily Challenge Generator**: Click `TODAY` or enter a deterministic mission seed (`DAILY-YYYYMMDD`) to track per-seed personal best records across deterministic arenas!
+  - **🎛️ Pause Deck Audio Mixer & Lowpass Ducking**: Adjust persistent Music and SFX gains mid-run via the Pause modal sliders, enjoy underwater lowpass filtering during Overclock slow-mo, or jump cleanly back to Mission Select.
   - **🛠️ Cyber Forge Chassis Customizer**: Equip 4 distinct chassis head models (*Apex Visor*, *Mecha Horn*, *Cyber Skull*, *Tron Lightcycle*) and 4 customizable trail FX (*Neon Ribbon*, *Matrix Pulse*, *RGB Plasma*, *Hyperwave*).
   - **⚡ Tactical Drift / Cyber Brake**: Press `B` or `C` to scrub speed by 55%, carve tight pinpoint hairpins, and emit intense friction spark showers.
   - **🛰️ Holographic Tactical Radar**: Real-time minimap radar tracking food clusters, rival snake vectors, boss movements, portals, and mines.
@@ -65,7 +68,7 @@ A high-octane synthwave & cyberpunk canvas arcade game built with vanilla JavaSc
 - **5 Intense Game Modes**:
   1. **⚡ Solo Cyber Run**: High-score survival against randomized laser barriers and escalating speeds.
   2. **🤖 Bot Battle Royale**: Arena deathmatch against AI snakes (*AI-Nexus* & *AI-Viper*) armed with plasma cannons and threat-evasion brains.
-  3. **🐉 Boss Raid (Leviathan)**: Confront the armored *Cyber Leviathan*—a 16-segment behemoth with 120 HP, laser attacks, and boss health bars.
+  3. **🐉 Multi-Phase Boss Raid (Leviathan)**: Confront the armored *Cyber Leviathan* (120 HP)—firing aimed 3-way plasma volleys in Phase 1 before triggering **Enraged Phase 2** below 50% HP with accelerated movement and 8-way radial barrages!
   4. **👥 Local 2-Player Versus**: Split keyboard duel on a single display (`WASD + Space + F` vs `Arrows + Enter + L`).
   5. **🌐 P2P Online Duel**: Zero-lag peer-to-peer multiplayer powered by WebRTC DataChannels (PeerJS). Instant 4-letter room code invite!
 
@@ -83,7 +86,7 @@ A high-octane synthwave & cyberpunk canvas arcade game built with vanilla JavaSc
 
 - **Hall of Fame & Achievements**:
   - Persistent local leaderboard saving top scores, dates, and custom player handles.
-  - In-game achievements toast system (Speed Demon, Ghost in the Net, Grid Blackout, Nexus Breaker, Plasma Deadeye, Leviathan Down, Century Mark).
+  - Interactive **Cyber Medals Modal** (`MEDALS` button) tracking 12 unlockable achievements including *Cyber-God Overdrive*, *Sector Runner*, *Deflector Ace*, and *Seeded Specialist*.
 
 - **Difficulty Settings**:
   - **Casual**: Relaxed speed and forgiving boundaries.
@@ -162,6 +165,12 @@ Then navigate to `http://localhost:8080`.
 
 ---
 
+### Option 3: Automated Unit Verification
+Run the core entity & tactical bot test suite via Node.js:
+```bash
+node --test tests/game-logic.test.js
+```
+
 ## 🛠️ Project Architecture
 
 ```
@@ -177,6 +186,8 @@ neon-snake-2077/
 ├── sw.js            # PWA Service Worker for complete offline play
 ├── manifest.json    # Web App Manifest for mobile/desktop installation
 ├── favicon.svg      # Cyberpunk neon snake SVG vector icon
+├── tests/
+│   └── game-logic.test.js # Automated unit tests for snake physics & bot logic
 └── README.md        # Documentation and controls guide
 ```
 
