@@ -1208,13 +1208,25 @@ class NeonSnakeGame {
             });
         }
 
-        // Mission Seed Input for Reproducible Daily Challenge
+        // Mission Seed Input & Today Preset for Reproducible Daily Challenge
         const seedInput = document.getElementById('missionSeedInput');
+        const dailyBtn = document.getElementById('dailySeedBtn');
         if (seedInput) {
             seedInput.addEventListener('input', (e) => {
-                this.customSeed = e.target.value.trim() || null;
+                this.customSeed = e.target.value.trim().toUpperCase() || null;
+                this.updateSeedBestBadge();
             });
         }
+        if (dailyBtn && seedInput) {
+            dailyBtn.addEventListener('click', () => {
+                const daily = this.getDailySeedString();
+                seedInput.value = daily;
+                this.customSeed = daily;
+                this.updateSeedBestBadge();
+                if (window.cyberAudio) window.cyberAudio.playClick();
+            });
+        }
+
 
         // Canvas click handler (exits VCR replay if active)
         this.canvas.addEventListener('click', () => {
@@ -1811,6 +1823,25 @@ class NeonSnakeGame {
         this.spawnPortals();
 
         this.updateHUD();
+    }
+
+    getDailySeedString() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `DAILY-${y}${m}${d}`;
+    }
+
+    updateSeedBestBadge() {
+        const el = document.getElementById('dailyBestBadge');
+        if (!el) return;
+        if (!this.customSeed) {
+            el.innerText = '';
+            return;
+        }
+        const best = parseInt(localStorage.getItem(`neonSnake_seedBest_${this.customSeed}`) || '0', 10);
+        el.innerText = `SEED [${this.customSeed}] BEST: ${best} PTS`;
     }
 
     initSeedRng(seedStr) {
@@ -3066,7 +3097,13 @@ class NeonSnakeGame {
         const modal = document.getElementById('gameOverModal');
         document.getElementById('gameOverTitle').innerText = msg;
         document.getElementById('finalScore').innerText = `FINAL SCORE: ${this.score}`;
-        if (this.customSeed) this.unlockAchievement('dailyChallenger');
+        if (this.customSeed) {
+            this.unlockAchievement('dailyChallenger');
+            const key = `neonSnake_seedBest_${this.customSeed}`;
+            const prevBest = parseInt(localStorage.getItem(key) || '0', 10);
+            if (this.score > prevBest) localStorage.setItem(key, this.score.toString());
+            this.updateSeedBestBadge();
+        }
         modal.style.display = 'flex';
     }
 
@@ -4424,6 +4461,7 @@ class NeonSnakeGame {
             `PEAK RATING    : [${this.peakRank || "D"}] ${this.peakMultiplier || 1.0}X`,
             `NEAR MISSES    : ${this.nearMissCount || 0} GRAZES`,
             `SECTOR REACHED : SEC-${String(this.sectorWave || 1).padStart(2, '0')}`,
+            `MISSION SEED   : ${this.customSeed || 'RANDOM'}`,
             `HEAT OUTPUT    : ${Math.round(this.totalHeatGenerated || 0)} KW`,
             `COMBAT STATUS  : ${this.bossSnake && !this.bossSnake.isAlive ? 'CYBER LEVIATHAN SLAIN' : 'MISSION TERMINATED'}`,
             `=========================================`,

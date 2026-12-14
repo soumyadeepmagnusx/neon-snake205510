@@ -157,7 +157,11 @@
                         <div class="config-bar" style="margin-top: 8px;">
                             <div class="config-group" style="width: 100%;">
                                 <label class="config-label">MISSION SEED (OPTIONAL / DAILY)</label>
-                                <input id="missionSeedInput" class="cyber-input" type="text" placeholder="e.g. DAILY-2077 (LEAVE BLANK FOR RANDOM)" maxlength="16" style="padding: 6px 10px; font-size: 11px;">
+                                <div style="display: flex; gap: 6px; align-items: center;">
+                                    <input id="missionSeedInput" class="cyber-input" type="text" placeholder="e.g. DAILY-2077 (LEAVE BLANK FOR RANDOM)" maxlength="16" style="padding: 6px 10px; font-size: 11px; flex: 1;">
+                                    <button id="dailySeedBtn" type="button" class="cyber-btn" title="Load Today Deterministic Daily Seed" style="white-space: nowrap;">📅 TODAY</button>
+                                </div>
+                                <div id="dailyBestBadge" style="font-size: 10px; color: var(--neon-gold); margin-top: 4px; font-family: 'Orbitron', monospace; min-height: 14px;"></div>
                             </div>
                         </div>
 
