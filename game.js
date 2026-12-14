@@ -90,6 +90,9 @@ class NeonSnakeGame {
         this.replayBuffer = [];
         this.isVcrReplaying = false;
         this.vcrPlaybackIndex = 0;
+        this.vcrPlaybackSpeed = 1.0;
+        this.vcrFrameAccum = 0;
+        this.deathCause = 'SYSTEM TERMINATED';
 
         // Seeded PRNG for Reproducible / Daily Challenge Runs
         this.customSeed = null;
@@ -214,6 +217,17 @@ class NeonSnakeGame {
                 return;
             }
 
+            if (this.isVcrReplaying) {
+                if (e.code === 'Escape' || e.code === 'Space') this.stopVcrReplay();
+                else if (e.code === 'Digit1' || e.code === 'Numpad1') this.vcrPlaybackSpeed = 0.5;
+                else if (e.code === 'Digit2' || e.code === 'Numpad2') this.vcrPlaybackSpeed = 1.0;
+                else if (e.code === 'Digit3' || e.code === 'Numpad3') this.vcrPlaybackSpeed = 2.0;
+                return;
+            }
+            if (this.gameOver && e.code === 'KeyR') {
+                this.startVcrReplay();
+                return;
+            }
             if (!this.isRunning || this.isPaused || this.gameOver) return;
 
             // Player 1 controls (WASD / Arrows in solo)
@@ -364,12 +378,7 @@ class NeonSnakeGame {
                 }
             }
 
-            // VCR Replay Keyboard Shortcuts
-            if (this.isVcrReplaying && (e.code === 'Escape' || e.code === 'Space')) {
-                this.stopVcrReplay();
-            } else if (this.gameOver && e.code === 'KeyR') {
-                this.startVcrReplay();
-            }
+
 
             // Player 2 controls (Arrow keys in local 2-Player mode)
             if (this.mode === 'local2p' && this.player2 && this.player2.isAlive) {
@@ -1800,6 +1809,9 @@ class NeonSnakeGame {
         this.sectorTimer = 0;
         this.replayBuffer = [];
         this.isVcrReplaying = false;
+        this.vcrPlaybackSpeed = 1.0;
+        this.vcrFrameAccum = 0;
+        this.deathCause = 'SYSTEM TERMINATED';
         this.laserSweepTimer = 0;
         this.laserSweepActive = false;
         this.laserSweepAngle = 0;
@@ -2524,6 +2536,7 @@ class NeonSnakeGame {
             } else if (!isShielded) {
                 if (checkOvershieldSave()) return true;
                 this.cameraShake = 0.35;
+                if (snake === this.player1) this.deathCause = 'BOUNDARY IMPACT';
                 snake.kill();
                 this.checkGameOver();
                 return false;
@@ -2578,6 +2591,7 @@ class NeonSnakeGame {
                 } else if (!isShielded) {
                     if (checkOvershieldSave()) return true;
                     this.cameraShake = 0.4;
+                    if (snake === this.player1) this.deathCause = 'BARRIER COLLISION';
                     snake.kill();
                     this.checkGameOver();
                     return false;
@@ -2596,6 +2610,7 @@ class NeonSnakeGame {
                     // Head-on-head collision
                     if (other !== snake && i === 0) {
                         this.cameraShake = 0.5;
+                        if (snake === this.player1 || other === this.player1) this.deathCause = 'HEAD-ON COLLISION';
                         snake.kill();
                         other.kill();
                         this.checkGameOver();
@@ -2606,6 +2621,7 @@ class NeonSnakeGame {
                     if (!isPhasing && !isShielded) {
                         if (checkOvershieldSave()) return true;
                         this.cameraShake = 0.45;
+                        if (snake === this.player1) this.deathCause = (other === snake) ? 'SELF INTERSECTION' : `ELIMINATED BY ${other.name}`;
                         snake.kill();
                         if (other !== snake) {
                             other.kills++;
@@ -2892,6 +2908,9 @@ class NeonSnakeGame {
                             this.cameraShake = Math.max(this.cameraShake, 0.3);
                         }
 
+                        if (outcome === 'destroyed' && target === this.player1) {
+                            this.deathCause = p.owner === this.bossSnake ? 'LEVIATHAN PLASMA BARRAGE' : `PLASMA HIT (${p.owner ? p.owner.name : 'UNKNOWN'})`;
+                        }
                         if (outcome === 'destroyed') {
                             window.particleEngine.addText('+250 DESTROYED!', p.x, p.y, '#ff0055', 22);
                             if (p.owner === this.player1) {
@@ -3082,6 +3101,7 @@ class NeonSnakeGame {
                 for (const seg of snake.body) {
                     const distToBeam = this.pointToSegmentDistance(seg.pixelX, seg.pixelY, centerX, centerY, endX, endY);
                     if (distToBeam < 10) {
+                        if (snake === this.player1) this.deathCause = 'LASER SWEEP VAPORIZATION';
                         snake.kill();
                         this.checkGameOver();
                         break;
@@ -3173,7 +3193,7 @@ class NeonSnakeGame {
         this.isRunning = false;
         const modal = document.getElementById('gameOverModal');
         document.getElementById('gameOverTitle').innerText = msg;
-        document.getElementById('finalScore').innerText = `FINAL SCORE: ${this.score}`;
+        document.getElementById('finalScore').innerText = `FINAL SCORE: ${this.score} // ${this.deathCause}`;
         if (this.customSeed) {
             this.unlockAchievement('dailyChallenger');
             const key = `neonSnake_seedBest_${this.customSeed}`;
@@ -3990,10 +4010,14 @@ class NeonSnakeGame {
             ctx.restore();
         }
 
-        // Advance replay frame
-        this.vcrPlaybackIndex++;
-        if (this.vcrPlaybackIndex >= this.replayBuffer.length) {
-            this.vcrPlaybackIndex = 0;
+        // Advance replay frame with selectable speed multiplier (0.5x / 1x / 2x)
+        this.vcrFrameAccum = (this.vcrFrameAccum || 0) + (this.vcrPlaybackSpeed || 1.0);
+        while (this.vcrFrameAccum >= 1.0) {
+            this.vcrFrameAccum -= 1.0;
+            this.vcrPlaybackIndex++;
+            if (this.vcrPlaybackIndex >= this.replayBuffer.length) {
+                this.vcrPlaybackIndex = 0;
+            }
         }
 
         // Retro VCR Overlay Graphics
@@ -4027,12 +4051,22 @@ class NeonSnakeGame {
         ctx.font = "700 11px monospace";
         ctx.fillText('VCR TRACKING: AUTO // CASSETTE_2077', 42, 62);
 
-        // Exit notice
-        ctx.font = "900 12px 'Orbitron', monospace";
+        // Timeline scrubber progress bar
+        const barW = w * 0.6;
+        const barX = (w - barW) / 2;
+        const barY = h - 46;
+        const progress = this.replayBuffer.length > 1 ? this.vcrPlaybackIndex / (this.replayBuffer.length - 1) : 0;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+        ctx.fillRect(barX, barY, barW, 5);
+        ctx.fillStyle = '#00f0ff';
+        ctx.fillRect(barX, barY, barW * progress, 5);
+
+        // Exit & Speed notice
+        ctx.font = "900 11px 'Orbitron', monospace";
         ctx.fillStyle = '#ffe600';
         ctx.shadowColor = '#ffe600';
         ctx.textAlign = 'center';
-        ctx.fillText('[ PRESS ESCAPE OR CLICK TO RETURN ]', w / 2, h - 25);
+        ctx.fillText(`SPEED: ${this.vcrPlaybackSpeed}x [1/2/3]  //  [ESC OR CLICK TO RETURN]`, w / 2, h - 20);
 
         ctx.restore();
     }
@@ -4562,6 +4596,7 @@ class NeonSnakeGame {
             `NEAR MISSES    : ${this.nearMissCount || 0} GRAZES`,
             `SECTOR REACHED : SEC-${String(this.sectorWave || 1).padStart(2, '0')}`,
             `MISSION SEED   : ${this.customSeed || 'RANDOM'}`,
+            `FATAL CAUSE    : ${this.deathCause || 'SYSTEM TERMINATED'}`,
             `HEAT OUTPUT    : ${Math.round(this.totalHeatGenerated || 0)} KW`,
             `COMBAT STATUS  : ${this.bossSnake && !this.bossSnake.isAlive ? 'CYBER LEVIATHAN SLAIN' : 'MISSION TERMINATED'}`,
             `=========================================`,
