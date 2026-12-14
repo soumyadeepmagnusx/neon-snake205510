@@ -1111,8 +1111,43 @@ class NeonSnakeGame {
         const railgunPressed = gp.buttons[6]?.pressed;
         if (railgunPressed && !this.gamepadLastButtons.railgun) {
             this.firePlayerRailgun(this.player1);
+            this.triggerGamepadRumble(gp, 0.7, 0.5, 160);
         }
         this.gamepadLastButtons.railgun = railgunPressed;
+
+        // Kinetic Parry (Left Stick Click button 10)
+        const parryPressed = !!gp.buttons[10]?.pressed;
+        if (parryPressed && !this.gamepadLastButtons.parry) {
+            this.player1.triggerParry();
+            this.triggerGamepadRumble(gp, 0.4, 0.2, 90);
+        }
+        this.gamepadLastButtons.parry = parryPressed;
+
+        // Cyber Pulse Nova (Right Stick Click button 11)
+        const novaPressed = !!gp.buttons[11]?.pressed;
+        if (novaPressed && !this.gamepadLastButtons.nova) {
+            this.triggerPlayerPulseNova(this.player1);
+            this.triggerGamepadRumble(gp, 0.8, 0.6, 200);
+        }
+        this.gamepadLastButtons.nova = novaPressed;
+
+        // Temporal Matrix Overclock Slow-Mo (Back / Select button 8 hold)
+        const ocPressed = !!gp.buttons[8]?.pressed;
+        if (ocPressed !== !!this.gamepadLastButtons.overclock) {
+            this.player1.setOverclock(ocPressed);
+            this.gamepadLastButtons.overclock = ocPressed;
+        }
+    }
+
+    triggerGamepadRumble(gp, weak = 0.5, strong = 0.3, duration = 110) {
+        if (gp && gp.vibrationActuator && gp.vibrationActuator.playEffect) {
+            gp.vibrationActuator.playEffect('dual-rumble', {
+                startDelay: 0,
+                duration,
+                weakMagnitude: weak,
+                strongMagnitude: strong
+            }).catch(() => {});
+        }
     }
 
     setupEventListeners() {

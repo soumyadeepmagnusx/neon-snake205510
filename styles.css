@@ -746,19 +746,29 @@ canvas {
 .d-pad-down { grid-column: 2; grid-row: 3; }
 
 .mobile-actions {
-    display: flex;
-    gap: 12px;
+    display: grid;
+    grid-template-rows: repeat(2, 50px);
+    grid-auto-flow: column;
+    grid-auto-columns: 60px;
+    gap: 8px;
     align-items: center;
+    overflow-x: auto;
+    max-width: calc(100vw - 178px);
+    padding: 6px 8px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--neon-cyan) #000;
+    touch-action: pan-x manipulation;
 }
 
 .touch-btn {
-    width: 66px;
-    height: 66px;
+    width: 60px;
+    height: 48px;
     font-family: 'Orbitron', monospace;
     font-weight: 900;
-    font-size: 11px;
+    font-size: 9px;
     color: #fff;
     cursor: pointer;
+    touch-action: manipulation;
     transition: transform 0.1s ease;
 }
 
