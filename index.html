@@ -242,12 +242,29 @@
 
                 <!-- Pause Modal -->
                 <div id="pauseModal" class="modal-overlay" style="display: none;">
-                    <div class="modal-card">
+                    <div class="modal-card" style="max-width: 440px;">
                         <h2 class="modal-title">GRID PAUSED</h2>
                         <p class="modal-subtitle">Neural uplink suspended.</p>
-                        <button id="resumeBtn" class="btn-kill-switch" style="width: 100%;">
+                        <div class="pause-mixer">
+                            <div class="mixer-row">
+                                <label class="config-label" for="musicVolSlider">MUSIC GAIN</label>
+                                <input id="musicVolSlider" class="cyber-slider" type="range" min="0" max="100" value="45">
+                            </div>
+                            <div class="mixer-row">
+                                <label class="config-label" for="sfxVolSlider">SFX GAIN</label>
+                                <input id="sfxVolSlider" class="cyber-slider" type="range" min="0" max="100" value="65">
+                            </div>
+                        </div>
+                        <div class="pause-cheatsheet">
+                            <span><b>F/J</b> Plasma</span><span><b>V</b> Parry</span><span><b>Z/X</b> Slow-Mo</span><span><b>G</b> Railgun</span><span><b>1-0</b> Cyberware</span><span><b>M</b> Orbit</span>
+                        </div>
+                        <button id="resumeBtn" class="btn-kill-switch" style="width: 100%; margin-bottom: 10px;">
                             [ RESUME_STREAM ]
                         </button>
+                        <div style="display: flex; gap: 8px;">
+                            <button id="pauseRestartBtn" class="cyber-btn" style="flex: 1;">RESTART RUN</button>
+                            <button id="pauseMenuBtn" class="cyber-btn magenta" style="flex: 1;">MAIN MENU</button>
+                        </div>
                     </div>
                 </div>
 

@@ -1207,3 +1207,42 @@ canvas {
     font-weight: 900;
     color: var(--neon-gold);
 }
+
+/* Pause Audio Mixer & Tactical Cheatsheet */
+.pause-mixer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    background: rgba(8, 12, 24, 0.85);
+    border: 1px solid var(--neon-border);
+}
+
+.mixer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.cyber-slider {
+    flex: 1;
+    accent-color: var(--neon-cyan);
+    cursor: pointer;
+}
+
+.pause-cheatsheet {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    font-size: 11px;
+    color: #a0aec0;
+}
+
+.pause-cheatsheet b {
+    color: var(--neon-gold);
+    font-family: monospace;
+}

@@ -1256,6 +1256,48 @@ class NeonSnakeGame {
             this.togglePause();
         });
 
+        const pauseRestartBtn = document.getElementById('pauseRestartBtn');
+        if (pauseRestartBtn) {
+            pauseRestartBtn.addEventListener('click', () => {
+                if (window.cyberAudio) window.cyberAudio.playClick();
+                this.startGame();
+            });
+        }
+
+        const pauseMenuBtn = document.getElementById('pauseMenuBtn');
+        if (pauseMenuBtn) {
+            pauseMenuBtn.addEventListener('click', () => {
+                if (window.cyberAudio) window.cyberAudio.playClick();
+                this.isRunning = false;
+                this.isPaused = false;
+                document.getElementById('pauseModal').style.display = 'none';
+                document.getElementById('startModal').style.display = 'flex';
+            });
+        }
+
+        const musicSlider = document.getElementById('musicVolSlider');
+        const sfxSlider = document.getElementById('sfxVolSlider');
+        if (musicSlider && window.cyberAudio) {
+            musicSlider.value = Math.round((window.cyberAudio.musicVolume ?? 0.45) * 100);
+            musicSlider.addEventListener('input', (e) => {
+                const val = Math.max(0, Math.min(1, parseInt(e.target.value, 10) / 100));
+                window.cyberAudio.musicVolume = val;
+                if (window.cyberAudio.musicGain && window.cyberAudio.ctx) {
+                    window.cyberAudio.musicGain.gain.setTargetAtTime(val, window.cyberAudio.ctx.currentTime, 0.03);
+                }
+            });
+        }
+        if (sfxSlider && window.cyberAudio) {
+            sfxSlider.value = Math.round((window.cyberAudio.sfxVolume ?? 0.65) * 100);
+            sfxSlider.addEventListener('input', (e) => {
+                const val = Math.max(0, Math.min(1, parseInt(e.target.value, 10) / 100));
+                window.cyberAudio.sfxVolume = val;
+                if (window.cyberAudio.sfxGain && window.cyberAudio.ctx) {
+                    window.cyberAudio.sfxGain.gain.setTargetAtTime(val, window.cyberAudio.ctx.currentTime, 0.03);
+                }
+            });
+        }
+
         // Leaderboard modal toggle
         const lbBtn = document.getElementById('leaderboardBtn');
         const lbModal = document.getElementById('leaderboardModal');
