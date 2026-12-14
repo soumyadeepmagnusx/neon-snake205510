@@ -4269,11 +4269,34 @@ class NeonSnakeGame {
             ctx.stroke();
         }
 
-        // Glowing arena perimeter border
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = currentTheme.border;
-        ctx.shadowBlur = 12;
-        ctx.shadowColor = currentTheme.border;
+        // Audio-reactive grid intersection pulse nodes
+        let bassEnergy = 0;
+        if (window.cyberAudio && window.cyberAudio.getVisualizerData) {
+            const freq = window.cyberAudio.getVisualizerData();
+            if (freq && freq.length >= 4) {
+                bassEnergy = (freq[0] + freq[1] + freq[2] + freq[3]) / (4 * 255);
+            }
+        }
+        const pulseAlpha = 0.14 + bassEnergy * 0.45;
+        const dotSize = 1.5 + bassEnergy * 2.5;
+        ctx.fillStyle = currentTheme.border;
+        ctx.globalAlpha = pulseAlpha;
+        const stride = this.cellSize * 4;
+        for (let gx = stride; gx < w; gx += stride) {
+            for (let gy = stride; gy < h; gy += stride) {
+                ctx.fillRect(gx - dotSize * 0.5, gy - dotSize * 0.5, dotSize, dotSize);
+            }
+        }
+        ctx.globalAlpha = 1.0;
+
+        // Glowing arena perimeter border (intensifies on high rank / combo streak)
+        const highHeat = this.combo >= 5 || ['A', 'S', 'SSS'].includes(this.currentRank);
+        const rankInfo = this.getRankData(this.combatHeat || 0);
+        const borderColor = highHeat ? (this.currentRank === 'SSS' ? `hsl(${(Date.now() * 0.25) % 360}, 100%, 60%)` : rankInfo.color) : currentTheme.border;
+        ctx.lineWidth = highHeat ? 3.5 + bassEnergy * 2 : 2.5;
+        ctx.strokeStyle = borderColor;
+        ctx.shadowBlur = highHeat ? 22 + bassEnergy * 12 : 12 + bassEnergy * 8;
+        ctx.shadowColor = borderColor;
         ctx.strokeRect(1, 1, w - 2, h - 2);
 
         ctx.restore();
