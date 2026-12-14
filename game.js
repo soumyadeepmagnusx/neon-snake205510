@@ -1325,20 +1325,14 @@ class NeonSnakeGame {
             musicSlider.value = Math.round((window.cyberAudio.musicVolume ?? 0.45) * 100);
             musicSlider.addEventListener('input', (e) => {
                 const val = Math.max(0, Math.min(1, parseInt(e.target.value, 10) / 100));
-                window.cyberAudio.musicVolume = val;
-                if (window.cyberAudio.musicGain && window.cyberAudio.ctx) {
-                    window.cyberAudio.musicGain.gain.setTargetAtTime(val, window.cyberAudio.ctx.currentTime, 0.03);
-                }
+                window.cyberAudio.setMusicVolume(val);
             });
         }
         if (sfxSlider && window.cyberAudio) {
             sfxSlider.value = Math.round((window.cyberAudio.sfxVolume ?? 0.65) * 100);
             sfxSlider.addEventListener('input', (e) => {
                 const val = Math.max(0, Math.min(1, parseInt(e.target.value, 10) / 100));
-                window.cyberAudio.sfxVolume = val;
-                if (window.cyberAudio.sfxGain && window.cyberAudio.ctx) {
-                    window.cyberAudio.sfxGain.gain.setTargetAtTime(val, window.cyberAudio.ctx.currentTime, 0.03);
-                }
+                window.cyberAudio.setSfxVolume(val);
             });
         }
 
@@ -1380,6 +1374,10 @@ class NeonSnakeGame {
 
         // Audio toggle
         const audioBtn = document.getElementById('audioToggleBtn');
+        if (audioBtn && window.cyberAudio && window.cyberAudio.isMuted) {
+            audioBtn.innerHTML = '🔇 SOUND OFF';
+            audioBtn.classList.add('muted');
+        }
         audioBtn.addEventListener('click', () => {
             if (window.cyberAudio) {
                 const muted = window.cyberAudio.toggleMute();
@@ -3296,7 +3294,10 @@ class NeonSnakeGame {
             this.combatHeat = Math.max(0, this.combatHeat - 4.5 * dt);
             this.recalculateCombatRank();
         }
-        if (this.player1) this.player1.sssAura = (this.currentRank === 'SSS');
+        if (this.player1) {
+            this.player1.sssAura = (this.currentRank === 'SSS');
+            if (window.cyberAudio) window.cyberAudio.setOverclockFilter(!!this.player1.isOverclocked);
+        }
 
         // Combo decay
         if (this.comboTimer > 0) {

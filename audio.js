@@ -4,11 +4,14 @@
 class CyberAudioEngine {
     constructor() {
         this.ctx = null;
-        this.isMuted = false;
+        this.isMuted = this.readPref('neonSnake_muted', 'false') === 'true';
         this.isMusicPlaying = false;
         this.masterVolume = 0.7;
-        this.musicVolume = 0.45;
-        this.sfxVolume = 0.65;
+        const mVol = parseFloat(this.readPref('neonSnake_musicVol', '0.45'));
+        const sVol = parseFloat(this.readPref('neonSnake_sfxVol', '0.65'));
+        this.musicVolume = Math.max(0, Math.min(1, Number.isFinite(mVol) ? mVol : 0.45));
+        this.sfxVolume = Math.max(0, Math.min(1, Number.isFinite(sVol) ? sVol : 0.65));
+        this.overclockFilterActive = false;
 
         // Web Audio lookahead scheduler parameters
         this.lookahead = 25; // ms
@@ -96,12 +99,17 @@ class CyberAudioEngine {
             
             // Master gain
             this.masterGain = this.ctx.createGain();
-            this.masterGain.gain.setValueAtTime(this.masterVolume, this.ctx.currentTime);
+            this.masterGain.gain.setValueAtTime(this.isMuted ? 0 : this.masterVolume, this.ctx.currentTime);
 
-            // Music bus
+            // Music bus & dynamic Overclock lowpass filter
             this.musicGain = this.ctx.createGain();
             this.musicGain.gain.setValueAtTime(this.musicVolume, this.ctx.currentTime);
-            this.musicGain.connect(this.masterGain);
+            this.musicFilter = this.ctx.createBiquadFilter();
+            this.musicFilter.type = 'lowpass';
+            this.musicFilter.frequency.setValueAtTime(18000, this.ctx.currentTime);
+            this.musicFilter.Q.setValueAtTime(1.2, this.ctx.currentTime);
+            this.musicGain.connect(this.musicFilter);
+            this.musicFilter.connect(this.masterGain);
 
             // SFX bus with subtle distortion / limiter
             this.sfxGain = this.ctx.createGain();
@@ -134,11 +142,52 @@ class CyberAudioEngine {
         return dataArray;
     }
 
+    readPref(key, fallback) {
+        try {
+            const v = localStorage.getItem(key);
+            return v !== null ? v : fallback;
+        } catch (e) {
+            return fallback;
+        }
+    }
+
+    writePref(key, val) {
+        try {
+            localStorage.setItem(key, String(val));
+        } catch (e) {}
+    }
+
+    setMusicVolume(val) {
+        this.musicVolume = Math.max(0, Math.min(1, val));
+        this.writePref('neonSnake_musicVol', this.musicVolume);
+        if (this.musicGain && this.ctx) {
+            this.musicGain.gain.setTargetAtTime(this.musicVolume, this.ctx.currentTime, 0.03);
+        }
+    }
+
+    setSfxVolume(val) {
+        this.sfxVolume = Math.max(0, Math.min(1, val));
+        this.writePref('neonSnake_sfxVol', this.sfxVolume);
+        if (this.sfxGain && this.ctx) {
+            this.sfxGain.gain.setTargetAtTime(this.sfxVolume, this.ctx.currentTime, 0.03);
+        }
+    }
+
+    setOverclockFilter(active) {
+        if (this.overclockFilterActive === active) return;
+        this.overclockFilterActive = active;
+        if (this.musicFilter && this.ctx) {
+            const targetFreq = active ? 680 : 18000;
+            this.musicFilter.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.08);
+        }
+    }
+
     toggleMute() {
         this.isMuted = !this.isMuted;
         if (this.masterGain && this.ctx) {
             this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : this.masterVolume, this.ctx.currentTime, 0.05);
         }
+        this.writePref('neonSnake_muted', this.isMuted);
         return this.isMuted;
     }
 
